@@ -1,0 +1,235 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Shortlist · Recruiter dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f6fa;color:#20263e;font:14px/1.5 system-ui}header,.line,nav,.tools{display:flex;align-items:center;justify-content:space-between;gap:12px}header{background:#192341;color:white;padding:16px 5%}strong{font-size:21px;letter-spacing:-.6px}i{font-style:normal;background:#b5f3ce;color:#16382b;border-radius:9px;padding:5px 9px;margin-right:7px}main{width:min(1200px,92%);margin:32px auto}h1{font-size:32px;letter-spacing:-1px;margin:0}p,small,dt{color:#626c85}p{margin:6px 0 16px}button,input,select{background:white;border:1px solid #dfe2ec;border-radius:9px;font:inherit;color:inherit;padding:10px 14px;cursor:pointer}button:hover{border-color:#6553cd}nav{margin:24px 0;display:grid;grid-template-columns:repeat(4,1fr)}nav button{text-align:left;padding:16px 20px;font-weight:600}nav b{display:block;font-size:28px}nav .chosen,#apply{background:#5144bd;color:white;border-color:#5144bd}nav button:before,.tag:before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:currentColor;margin-right:7px}nav button:nth-child(2):before{background:#35caa3}nav button:nth-child(3):before{background:#f5b249}nav button:nth-child(4):before{background:#96a0b8}.grid{display:grid;grid-template-columns:1.8fr 1fr;gap:22px;align-items:start}section,aside{background:white;border:1px solid #e0e3ee;border-radius:16px;overflow:hidden}.tools,footer{padding:17px}input{flex:1;min-width:0;cursor:text}.row{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;align-items:center;gap:8px;padding:15px 18px;border:0;border-bottom:1px solid #eef0f6;width:100%;text-align:left;border-radius:0}.head{background:#f7f8fc;color:#626c85;font-size:12px;font-weight:600}.active,.row:hover:not(.head){background:#f0efff;box-shadow:inset 4px 0 #6254cc}.tag{background:#edf0f5;color:#535e74;border-radius:24px;font-size:12px;padding:4px 10px;width:fit-content;font-weight:600}.pending{background:#fff3d9;color:#925308}.open{background:#daf7ec;color:#12644f}aside{padding:24px}h2{font-size:21px;letter-spacing:-.4px}dt,dd{padding:10px 0;border-bottom:1px solid #edf0f6;margin:0}dl{display:grid;grid-template-columns:1fr 1fr}dd{text-align:right;font-weight:600}#apply{width:100%;font-weight:bold}#notice{color:#483ca2}#notice:empty{display:none}.steps{display:flex;gap:5px;margin:22px 0}.steps span{flex:1;border-top:4px solid #dee2ec;padding-top:6px;color:#64718a}.steps .now{border-color:#5447be;color:#5144bd;font-weight:bold}footer{color:#586580}small{font-size:12px}button:disabled{opacity:.5;cursor:default}
+@media(max-width:930px){.grid{grid-template-columns:1fr}aside{grid-row:1}nav button{padding:10px}nav{gap:6px}h1{font-size:24px}}@media(max-width:580px){nav{grid-template-columns:1fr 1fr}.row{grid-template-columns:1.8fr 1fr;font-size:13px}.head{display:none}.tools{flex-wrap:wrap}input{width:100%;flex:auto}header{font-size:11px}strong{font-size:17px}.line{flex-wrap:wrap}}
+</style>
+<header><strong><i>✓</i> Shortlist</strong><span>Recruiter workspace &nbsp; / &nbsp; Task 03</span></header>
+<main><div class="line"><h1>Application review</h1><button id="reload">↻ Refresh</button></div>
+<p id="mode">Connecting to the application API…</p><nav aria-label="Status filters"></nav>
+<p role="status" id="notice"></p>
+<div class="grid"><section><div class="tools"><input type="search" id="query" placeholder="Search application ID" aria-label="Search application ID"><select id="assignment" aria-label="Assignment"><option value="">All reviewers</option><option value="recruiter">Recruiter</option><option value="viewer">Viewer</option></select><button id="clear">Clear</button></div>
+<div class="row head"><span>Application ID</span><span>Role</span><span>Reviewer</span><span>Status</span></div><div id="list"></div>
+<footer class="line"><span id="total"></span><div><button id="prev">← Prev</button> <button id="next">Next →</button></div></footer></section><aside id="panel"></aside></div>
+<p><small>Synthetic practice records · “Submitted Date” labels are source placeholders. Closed records do not indicate the hiring outcome.</small></p></main>
+<script>
+const $=id=>document.getElementById(id), stages=['open','pending','closed'],title=s=>s[0].toUpperCase()+s.slice(1);
+const demo=location.protocol==='file:'||location.hostname.endsWith('.github.io');
+const seed=[
+  {
+    "application_id": "APPLICATION-0001",
+    "role": "owner",
+    "status": "pending",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0002",
+    "role": "agent",
+    "status": "pending",
+    "submitted_date": "Submitted Date 2",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0003",
+    "role": "owner",
+    "status": "pending",
+    "submitted_date": "Submitted Date 3",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0004",
+    "role": "requester",
+    "status": "closed",
+    "submitted_date": "Submitted Date 4",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0005",
+    "role": "agent",
+    "status": "closed",
+    "submitted_date": "Submitted Date 5",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0006",
+    "role": "requester",
+    "status": "pending",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0007",
+    "role": "owner",
+    "status": "closed",
+    "submitted_date": "Submitted Date 2",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0008",
+    "role": "agent",
+    "status": "pending",
+    "submitted_date": "Submitted Date 3",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0009",
+    "role": "agent",
+    "status": "pending",
+    "submitted_date": "Submitted Date 4",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0010",
+    "role": "requester",
+    "status": "closed",
+    "submitted_date": "Submitted Date 5",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0011",
+    "role": "agent",
+    "status": "open",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0012",
+    "role": "owner",
+    "status": "closed",
+    "submitted_date": "Submitted Date 2",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0013",
+    "role": "owner",
+    "status": "pending",
+    "submitted_date": "Submitted Date 3",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0014",
+    "role": "requester",
+    "status": "pending",
+    "submitted_date": "Submitted Date 4",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0015",
+    "role": "owner",
+    "status": "open",
+    "submitted_date": "Submitted Date 5",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0016",
+    "role": "owner",
+    "status": "open",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0017",
+    "role": "owner",
+    "status": "open",
+    "submitted_date": "Submitted Date 2",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0018",
+    "role": "requester",
+    "status": "open",
+    "submitted_date": "Submitted Date 3",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0019",
+    "role": "agent",
+    "status": "pending",
+    "submitted_date": "Submitted Date 4",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0020",
+    "role": "requester",
+    "status": "open",
+    "submitted_date": "Submitted Date 5",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0021",
+    "role": "agent",
+    "status": "pending",
+    "submitted_date": "Submitted Date 1",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0022",
+    "role": "owner",
+    "status": "open",
+    "submitted_date": "Submitted Date 2",
+    "reviewer_role": "recruiter"
+  },
+  {
+    "application_id": "APPLICATION-0023",
+    "role": "agent",
+    "status": "open",
+    "submitted_date": "Submitted Date 3",
+    "reviewer_role": "viewer"
+  },
+  {
+    "application_id": "APPLICATION-0024",
+    "role": "owner",
+    "status": "open",
+    "submitted_date": "Submitted Date 4",
+    "reviewer_role": "viewer"
+  }
+];
+let rows=[],filter='',page=0,key='',busy=false;
+const tag=s=>'<span class="tag '+s+'">'+title(s)+'</span>';
+function draw(){
+ const nav=document.querySelector('nav');nav.replaceChildren();
+ for(const s of ['',...stages]){
+  const b=document.createElement('button');b.innerHTML=(s?title(s):'All applications')+'<b>'+rows.filter(r=>!s||r.status===s).length+'</b>';
+  b.className=filter===s?'chosen':'';b.setAttribute('aria-pressed',filter===s);b.onclick=()=>{filter=s;reset()};nav.append(b)
+ }
+ const matches=rows.filter(r=>(!filter||filter===r.status)&&r.application_id.toLowerCase().includes($('query').value.trim().toLowerCase())&&(!$('assignment').value||r.reviewer_role===$('assignment').value));
+ page=Math.max(0,Math.min(page,Math.ceil(matches.length/6)-1));
+ const visible=matches.slice(page*6,page*6+6),r=visible.find(x=>x.application_id===key)||visible[0];
+ key=r?.application_id;
+ $('list').replaceChildren();$('prev').disabled=!page;$('next').disabled=(page+1)*6>=matches.length;
+ $('total').textContent=matches.length?(page*6+1)+'–'+(page*6+visible.length)+' of '+matches.length:'0 matches';
+ for(const a of visible){
+  const b=document.createElement('button');b.className='row'+(a===r?' active':'');b.setAttribute('aria-pressed',a===r);
+  b.innerHTML='<b>'+a.application_id+'</b><span>'+title(a.role)+'</span><span>'+title(a.reviewer_role)+'</span>'+tag(a.status);
+  b.onclick=()=>{key=a.application_id;draw();if(innerWidth<=930)$('panel').scrollIntoView()};$('list').append(b)
+ }
+ if(!r){$('panel').textContent='No matching applications. Clear filters to see the full queue.';return}
+ const reason=r.status==='closed'?'Review closed. No further action is available.':r.reviewer_role==='viewer'?'Read only. This record is assigned to a viewer.':'';
+ $('panel').innerHTML='<div class="line"><small>RECRUITER REVIEW</small>'+tag(r.status)+'</div><h2>'+key+'</h2><dl><dt>Role</dt><dd>'+title(r.role)+'</dd><dt>Submitted</dt><dd id="date"></dd><dt>Reviewer</dt><dd>'+title(r.reviewer_role)+'</dd></dl><div class="steps">'+stages.map(s=>'<span class="'+(s===r.status?'now':'')+'">'+title(s)+'</span>').join('')+'</div><p>'+(reason||(r.status==='open'?'Start reviewing this application to move it to Pending.':'Finishing this review closes the application permanently.'))+'</p>'+(reason?'':'<button id="apply">'+(r.status==='open'?'Start review →':'Finish review →')+'</button>');
+ $('date').textContent=r.submitted_date;
+ if($('apply')){$('apply').disabled=busy;$('apply').onclick=()=>advance(r)}
+}
+function reset(){page=0;key='';$('notice').textContent='';draw()}
+$('query').oninput=$('assignment').onchange=reset;
+$('clear').onclick=()=>{filter=$('assignment').value=$('query').value='';reset()};
+$('prev').onclick=()=>{page--;draw()};$('next').onclick=()=>{page++;draw()};
+async function load(){
+ if(demo){rows=structuredClone(seed);$('reload').textContent='Reset demo'}
+ else{const res=await fetch('/applications');if(!res.ok)throw Error('Cannot load applications');rows=await res.json()}
+ $('mode').textContent=demo?'Offline demo · Changes reset on reload.':'Connected to FastAPI · Changes are saved in SQLite.';
+ draw()
+}
+async function advance(r){
+ if(busy)return;
+ const status=r.status==='open'?'pending':'closed';
+ if(status==='closed'&&!confirm('Close '+r.application_id+'? This cannot be undone.'))return;
+ busy=true;draw();
+ try{
+ if(demo)r.status=status;
+ else{const res=await fetch('/applications/'+r.application_id+'/status',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({actor:'recruiter',expected_status:r.status,status})});
+ if(!res.ok)throw Error((await res.json()).detail+' · Refresh the queue.');await load()}
+ $('notice').textContent=r.application_id+' moved to '+title(status)+'.'
+ }catch(e){$('notice').textContent=e.message}finally{busy=false;draw()}
+}
+$('reload').onclick=()=>{reset();load().catch(()=>{$('mode').textContent='API unavailable. Run python api.py and refresh.'})};$('reload').click()
+</script></html>

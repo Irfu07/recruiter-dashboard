@@ -1,0 +1,14 @@
+test_id,test_case,expected,observed,pass_fail,evidence
+T01,Normal input,1–6 of 9 | APPLICATION-0011 moved to Pending.,1–6 of 9 | APPLICATION-0011 moved to Pending.,PASS,checks.log #T01
+T02,Missing or empty input,422 missing fields,422 missing fields,PASS,checks.log #T02
+T03,Constraint violation,403 open,403 open,PASS,checks.log #T03
+T04,Viewer assignment,"Read only, 0 actions","Read only, 0 actions",PASS,checks.log #T04
+T05,Empty search,0 matches,0 matches,PASS,checks.log #T05
+T06,Saved status,Pending,Pending,PASS,checks.log #T06
+T07,Finish review,Closed,Closed,PASS,checks.log #T07
+T08,Closed filter,1–6 of 6,1–6 of 6,PASS,checks.log #T08
+T09,Pending filter,1–6 of 10,1–6 of 10,PASS,checks.log #T09
+T10,Pagination,7–10 of 10,7–10 of 10,PASS,checks.log #T10
+T11,Mobile viewer filter,1–4 of 4,1–4 of 4,PASS,checks.log #T11
+T12,Mobile width,True,True,PASS,checks.log #T12
+T13,Static demo,1–6 of 24,1–6 of 24,PASS,checks.log #T13

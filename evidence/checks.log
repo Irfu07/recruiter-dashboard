@@ -1,0 +1,13 @@
+T01 Normal input | expected 1–6 of 9 | APPLICATION-0011 moved to Pending. | observed 1–6 of 9 | APPLICATION-0011 moved to Pending. | PASS
+T02 Missing or empty input | expected 422 missing fields | observed 422 missing fields | PASS
+T03 Constraint violation | expected 403 open | observed 403 open | PASS
+T04 Viewer assignment | expected Read only, 0 actions | observed Read only, 0 actions | PASS
+T05 Empty search | expected 0 matches | observed 0 matches | PASS
+T06 Saved status | expected Pending | observed Pending | PASS
+T07 Finish review | expected Closed | observed Closed | PASS
+T08 Closed filter | expected 1–6 of 6 | observed 1–6 of 6 | PASS
+T09 Pending filter | expected 1–6 of 10 | observed 1–6 of 10 | PASS
+T10 Pagination | expected 7–10 of 10 | observed 7–10 of 10 | PASS
+T11 Mobile viewer filter | expected 1–4 of 4 | observed 1–4 of 4 | PASS
+T12 Mobile width | expected True | observed True | PASS
+T13 Static demo | expected 1–6 of 24 | observed 1–6 of 24 | PASS
